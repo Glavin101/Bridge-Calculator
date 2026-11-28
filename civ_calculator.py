@@ -1,23 +1,51 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-
 # Matboard values
-L; # Beam Length
-w; # Self weight of beam
-tensile_strength = 30; # Matboard tensile strength in MPa
-compressive_strength = 6; # Matboard compressive strength in MPa
-shear_strength = 4; # Shear strength in MPa
-youngs_modulus = 4000; # Young's modulus of the matboard in MPa
-Poisson = 0.2; # Poisson's ratio for the matboard in Mpa
+l = 1200 # Beam Length
+n = 1200 # increment
+p = 400 # Total weight of train [N]
+x = np.linspace(0, l, n + 1) # All x-axis locations
 
-# Cement values
-shear_strength_c = 2; # Shear strength of cement (if fully cured)
+x_train = np.array([52, 228, 392, 568, 732, 908]) # axle positions from rear of train [mm]
+p_train = np.ones(6) * p / 6 # load force per axle [N]
+train_len = 960 # length of train [mm]
 
-# Draw the Shear Force Diagram
-def draw_SFD():
-  pass
+step = 10; # step size
+starts = np.arange(0, l - train_len + 1, step) # train start locations
+n_train = len(starts)
 
-# Draw the Bending Moment Diagram
-def draw_BMD():
-  pass
+sfd_i = np.zeros((n_train, n + 1)) # SFD for each train location
+bmd_i = np.zeros((n_train, n + 1)) # BMD for each train location
+
+# Calcualte max shear force and bending moment
+def calc_envelope():
+  for i in range(n_train):
+    # start location of train
+    start = starts[i]
+    axles = start + x_train # The location of all the train applied forces
+
+    # sum of moments at A
+    rxn_b = np.sum(p_train * axles) / l
+    # sum of Fy
+    rxn_a = np.sum(p_train) - rxn_b
+
+    # construct applied loads w(x)
+    w = np.zeros(n + 1)
+    w[0] += rxn_a
+    w[n] += rxn_b
+    for a in axles:
+      w[a] -= p / 6
+
+    # sfd = integral(w)
+    sfd_i[i] = np.cumsum(w) # Sum of all the forces from the left up to the point
+
+    # bmd = integral(sfd)
+    bmd_i[i, 1:] = np.cumsum(sfd_i[i, :-1]) # Sum of all the bending moment from the left up to the point
+
+  sfd = np.max(np.abs(sfd_i), axis = 0) # Max possible shear value at each point
+  bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
+  return sfd, bmd
+
+def draw_envelope():
+  sfd, bmd = calc_envelope()
