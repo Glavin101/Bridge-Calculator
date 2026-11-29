@@ -7,7 +7,6 @@ n = 1200 # increment
 x = np.linspace(0, l, n + 1) # All x-axis locations
 
 x_train = np.array([52, 228, 392, 568, 732, 908]) # axle positions from rear of train [mm]
-p_train = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) # load force per axle [N]
 train_len = 960 # length of train [mm]
 
 step = 1; # step size
@@ -50,7 +49,7 @@ def calc_envelope(x_train, p_train):
   bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
   return sfd, bmd
 
-def calc_both_directions():
+def calc_both_directions(x_train, p_train):
   # left to right
   sfd_lr, bmd_lr = calc_envelope(x_train, p_train)
 
@@ -66,9 +65,12 @@ def calc_both_directions():
   print(f"Max shear force: {np.max(sfd)} N at x = {np.argmax(sfd)} mm\nMax bending moment: {np.max(bmd)} Nmm at x = {np.argmax(bmd)} mm")
   return sfd, bmd
 
-def draw_envelope():
-  sfd, bmd = calc_both_directions()
-  plt.figure("SFD and BMD")
+def draw_envelope(x_train, p_train):
+  sfd, bmd = calc_both_directions(x_train, p_train)
+  if p_train.all() == p_train_1.all():
+    plt.figure("SFD and BMD for load case 1")
+  else:
+    plt.figure("SFD and BMD for load case 2")
 
   # Plotting SFD
   plt.subplot(2, 1, 1)
@@ -87,4 +89,11 @@ def draw_envelope():
   plt.subplots_adjust(wspace=0.4, hspace=0.5)
   plt.show()
 
-draw_envelope()
+load_case = input("Choose a load case (1 or 2): ")
+p_train_1 = np.array([400/6, 400/6, 400/6, 400/6, 400/6, 400/6]) # load force per axle [N] for load case 1
+if load_case == "1":
+  draw_envelope(x_train, p_train_1)
+else:
+  f = float(input("Input weight of lightest freight car divided by 2: ")) # Weight in each light freight car wheel
+  p_train_2 = np.array([1.1 * f, f, f, f, f, 1.35 * f])
+  draw_envelope(x_train, p_train_2)
