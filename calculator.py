@@ -45,7 +45,18 @@ def calc_envelope():
 
   sfd = np.max(np.abs(sfd_i), axis = 0) # Max possible shear value at each point
   bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
+  max_sfd = np.max(sfd_i)
+  max_bmd = np.max(bmd_i)
+  print(max_sfd, max_bmd)
   return sfd, bmd
 
 def draw_envelope():
   sfd, bmd = calc_envelope()
+  plt.figure()
+  plt.subplot(2, 1, 1)
+  plt.plot(x, sfd)
+  plt.subplot(2, 1, 2)
+  plt.plot(x, bmd)
+  plt.show()
+
+draw_envelope()
