@@ -8,7 +8,7 @@ p = 400 # Total weight of train [N]
 x = np.linspace(0, l, n + 1) # All x-axis locations
 
 x_train = np.array([52, 228, 392, 568, 732, 908]) # axle positions from rear of train [mm]
-p_train = np.ones(6) * p / 6 # load force per axle [N]
+p_train = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) # load force per axle [N]
 train_len = 960 # length of train [mm]
 
 step = 10; # step size
@@ -34,8 +34,8 @@ def calc_envelope():
     w = np.zeros(n + 1)
     w[0] += rxn_a
     w[n] += rxn_b
-    for a in axles:
-      w[a] -= p / 6
+    for j in range(len(axles)):
+      w[axles[j]] -= p_train[j]
 
     # sfd = integral(w)
     sfd_i[i] = np.cumsum(w) # Sum of all the forces from the left up to the point
@@ -47,7 +47,7 @@ def calc_envelope():
   bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
   max_sfd = np.max(sfd_i)
   max_bmd = np.max(bmd_i)
-  print(max_sfd, max_bmd)
+  print(f"Max shear force: {max_sfd}\nMax bending moment: {max_bmd}")
   return sfd, bmd
 
 def draw_envelope():
