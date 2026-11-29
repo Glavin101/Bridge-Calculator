@@ -4,15 +4,14 @@ import numpy as np
 # Matboard values
 l = 1200 # Beam Length
 n = 1200 # increment
-p = 400 # Total weight of train [N]
 x = np.linspace(0, l, n + 1) # All x-axis locations
 
 x_train = np.array([52, 228, 392, 568, 732, 908]) # axle positions from rear of train [mm]
 p_train = np.array([67.5, 67.5, 67.5, 67.5, 91, 91]) # load force per axle [N]
 train_len = 960 # length of train [mm]
 
-step = 10; # step size
-starts = np.arange(0, l - train_len + 1, step) # train start locations
+step = 1; # step size
+starts = np.arange(-train_len, l + 1, step) # train start locations
 n_train = len(starts)
 
 sfd_i = np.zeros((n_train, n + 1)) # SFD for each train location
@@ -23,19 +22,22 @@ def calc_envelope():
   for i in range(n_train):
     # start location of train
     start = starts[i]
-    axles = start + x_train # The location of all the train applied forces
+    axles = start + x_train
+    valid = (axles >= 0) & (axles <= l)
+    axles = axles[valid]
+    loads = p_train[valid] # The location of all the train applied loads
 
     # sum of moments at A
-    rxn_b = np.sum(p_train * axles) / l
+    rxn_b = np.sum(loads * axles) / l
     # sum of Fy
-    rxn_a = np.sum(p_train) - rxn_b
+    rxn_a = np.sum(loads) - rxn_b
 
     # construct applied loads w(x)
     w = np.zeros(n + 1)
     w[0] += rxn_a
     w[n] += rxn_b
     for j in range(len(axles)):
-      w[axles[j]] -= p_train[j]
+      w[axles[j]] -= loads[j]
 
     # sfd = integral(w)
     sfd_i[i] = np.cumsum(w) # Sum of all the forces from the left up to the point
@@ -45,7 +47,7 @@ def calc_envelope():
 
   sfd = np.max(np.abs(sfd_i), axis = 0) # Max possible shear value at each point
   bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
-  max_sfd = np.max(sfd_i)
+  max_sfd = np.max(np.abs(sfd_i))
   max_bmd = np.max(bmd_i)
   print(f"Max shear force: {max_sfd}\nMax bending moment: {max_bmd}")
   return sfd, bmd
