@@ -63,7 +63,7 @@ def calc_both_directions():
   sfd = np.maximum(sfd_lr, sfd_rl)
   bmd = np.maximum(bmd_lr, bmd_rl)
 
-  print(f"Max shear force: {np.max(sfd)}\nMax bending moment: {np.max(bmd)}")
+  print(f"Max shear force: {np.max(sfd)} N at x = {np.argmax(sfd)} mm\nMax bending moment: {np.max(bmd)} Nmm at x = {np.argmax(bmd)} mm")
   return sfd, bmd
 
 def draw_envelope():
