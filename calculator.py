@@ -18,7 +18,8 @@ sfd_i = np.zeros((n_train, n + 1)) # SFD for each train location
 bmd_i = np.zeros((n_train, n + 1)) # BMD for each train location
 
 # Calcualte max shear force and bending moment
-def calc_envelope():
+def calc_envelope(x_train, p_train):
+
   for i in range(n_train):
     # start location of train
     start = starts[i]
@@ -47,13 +48,26 @@ def calc_envelope():
 
   sfd = np.max(np.abs(sfd_i), axis = 0) # Max possible shear value at each point
   bmd = np.max(bmd_i, axis = 0) # Max possible bending moment value at each point
-  max_sfd = np.max(np.abs(sfd_i))
-  max_bmd = np.max(bmd_i)
-  print(f"Max shear force: {max_sfd}\nMax bending moment: {max_bmd}")
+  return sfd, bmd
+
+def calc_both_directions():
+  # left to right
+  sfd_lr, bmd_lr = calc_envelope(x_train, p_train)
+
+  # right to left
+  x_train_rev = train_len - x_train[::-1]
+  p_train_rev = p_train[::-1]
+  sfd_rl, bmd_rl = calc_envelope(x_train_rev,p_train_rev)
+
+  # Max of both situations
+  sfd = np.maximum(sfd_lr, sfd_rl)
+  bmd = np.maximum(bmd_lr, bmd_rl)
+
+  print(f"Max shear force: {np.max(sfd)}\nMax bending moment: {np.max(bmd)}")
   return sfd, bmd
 
 def draw_envelope():
-  sfd, bmd = calc_envelope()
+  sfd, bmd = calc_both_directions()
   plt.figure("SFD and BMD")
 
   # Plotting SFD
