@@ -52,11 +52,23 @@ def calc_envelope():
 
 def draw_envelope():
   sfd, bmd = calc_envelope()
-  plt.figure()
+  plt.figure("SFD and BMD")
+
+  # Plotting SFD
   plt.subplot(2, 1, 1)
   plt.plot(x, sfd)
+  plt.ylabel("Shear force [N]")
+  plt.title("Shear Force Diagram")
+
+  # Plotting BMD
   plt.subplot(2, 1, 2)
   plt.plot(x, bmd)
+  plt.ylabel("Bending moment [Nmm]")
+  plt.xlabel("location x [mm]")
+  plt.title("Bending Moment Diagram")
+
+  # Display the figures
+  plt.subplots_adjust(wspace=0.4, hspace=0.5)
   plt.show()
 
 draw_envelope()
