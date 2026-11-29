@@ -95,5 +95,5 @@ if load_case == "1":
   draw_envelope(x_train, p_train_1)
 else:
   f = float(input("Input weight of lightest freight car divided by 2: ")) # Weight in each light freight car wheel
-  p_train_2 = np.array([1.1 * f, f, f, f, f, 1.35 * f])
+  p_train_2 = np.array([1.1 * f, f, f, f, 1.35 * f, 1.35 * f])
   draw_envelope(x_train, p_train_2)
