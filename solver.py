@@ -68,6 +68,19 @@ def crit_shear_buckling(E, poisson, t, h, a):
     geometry_factor = (t/h)**2 + (t/a)**2
     return 5*np.pi**2*E*geometry_factor/(12*(1-poisson**2)) 
 
+def validate(rects, tol=1e-6):
+    """Check for gaps in y. Returns True if the section is continuous."""
+    ok = True
+    order = sorted(range(len(rects)), key=lambda k: rects[k].y)
+    reach = rects[order[0]].top
+    for k in order[1:]:
+        r = rects[k]
+        if r.y > reach + tol:
+            print(f"WARNING: {r.y - reach:.3f} mm gap in y between {reach:.3f} and {r.y:.3f} mm (rect {k})")
+            ok = False
+        reach = max(reach, r.top)
+    return ok
+
 SIGMA_TENS = 30; # Matboard tensile strength in MPa
 SIGMA_COMP = 6; # Matboard compressive strength in MPa
 TAU_MAT = 4; # Shear strength in MPa
@@ -78,8 +91,8 @@ POISSON = 0.2; # Poisson's ratio for the matboard in Mpa
 TAU_GLUE = 2; # Shear strength of cement (if fully cured) 
 
 if __name__ == "__main__":
-    V = 0
-    M = 0
+    V = 304
+    M = 78099
     print("To define a section, enter rectangles in the format [base] [height] [y], with the spaces and no square bracks. Input nothing to finish.")
     print("For example, to add a rectangle with base 1 mm, height 2 mm, and a bottom face 10 mm from the bottom of the section, input \'1 2 10\'")
     print("An input of 0 for base or height will default to 1.27 mm (the thickness of the matboard.)")
@@ -97,19 +110,41 @@ if __name__ == "__main__":
         if rectangle[1] == 0:
             rectangle[1] = 1.27
         section.append(RectSect(*rectangle))
+    if validate(section):
+        print("No gaps found in section; LGTM")
+    else:
+        input()
     section_centroid = get_centroid(section)
     section_I = get_section_I(section, section_centroid)
     section_top = max(rect.top for rect in section)
     max_compressive = M*(section_top - section_centroid)/section_I
     max_tensile = M*(section_centroid)/section_I
     max_tau = get_tau(section, section_centroid, section_I, V, section_centroid)
-
+    print(max_tau)
 
     print(f"Section centroid: {round(section_centroid, 2)} mm from bottom")
-    print(f"Section I: {round(section_I/1E6, 1)}x10^6 mm^4")
+    print(f"Section I: {round(section_I/1E6, 2)}x10^6 mm^4")
     print(f"FOS against tensile yield: {SIGMA_TENS/max_tensile}")
     print(f"FOS against compressive yield: {SIGMA_COMP/max_compressive}")
     print(f"FOS against matboard shear: {TAU_MAT/max_tau}")
+
+    print("\n--------------\n")
+    print("Assuming a symmetrical cross-section.")
+    web_width = float(input("Distance between webs: "))
+    diaphragm_space = float(input("Max diaphragm spacing: "))
+    t1 = float(input("Case 1 thickness (in layers): "))
+    t2 = float(input("Case 2 thickness (in layers): "))
+
+    section_width = max(rect.b for rect in section)
+    case1 = crit_thin_plate(4, E, POISSON, t1*1.27, web_width)
+    case2 = crit_thin_plate(0.425, E, POISSON, t2*1.27, (section_width - web_width)/2)
+    case3 = crit_thin_plate(6, E, POISSON, 1.27, section_top - section_centroid - 1.27) # conservatively assuming distance is from glue to centroid
+    case4 = crit_shear_buckling(E, POISSON, 1.27, section_top - 1.27, diaphragm_space) # conservatively assuming distance is from glue to bottom
+    print(f"FOS against Case 1 (central deck) buckling: {case1/max_compressive}")
+    print(f"FOS against Case 2 (side of deck) buckling: {case2/max_compressive}")
+    print(f"FOS against Case 3 (vertical web) buckling: {case3/max_compressive}")
+    print(f"FOS against Case 4 (shear of web) buckling: {case4/max_tau}")
+
     print("\n--------------\n")
     num_tabs = int(input("Number of glue tabs: "))
     print()
@@ -120,19 +155,6 @@ if __name__ == "__main__":
         print(f"FOS against glue shear: {TAU_GLUE/glue_tau}")
         print()
     print("\n--------------\n")
-    print("Assuming a symmetrical cross-section and one layer of matboard on top.")
-    web_width = float(input("Distance between webs: "))
-    diaphragm_space = float(input("Max diaphragm spacing: "))
-
-    section_width = max(rect.b for rect in section)
-    case1 = crit_thin_plate(4, E, POISSON, 1.27, web_width)
-    case2 = crit_thin_plate(0.425, E, POISSON, 1.27, (section_width - web_width)/2)
-    case3 = crit_thin_plate(6, E, POISSON, 1.27, section_top - section_centroid - 1.27) # conservatively assuming distance is from glue to centroid
-    case4 = crit_shear_buckling(E, POISSON, 1.27, section_top - 1.27, diaphragm_space) # conservatively assuming distance is from glue to bottom
-    print(f"FOS against Case 1 (central deck) buckling: {case1/max_compressive}")
-    print(f"FOS against Case 2 (side of deck) buckling: {case2/max_compressive}")
-    print(f"FOS against Case 3 (vertical web) buckling: {case3/max_compressive}")
-    print(f"FOS against Case 4 (shear of web) buckling: {case4/max_tau}")
 
 
 
