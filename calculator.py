@@ -95,11 +95,14 @@ def draw_envelope(x_train, p_train):
   plt.subplots_adjust(wspace=0.4, hspace=0.5)
   plt.show()
 
-load_case = input("Choose a load case (1 or 2): ")
+load_case = input("Choose a load case (1 (Load Case 1) or 2 (Load Case 2 Base Case) or 3 (Load Case 2 cont'd)): ")
 p_train_1 = np.array([400/6, 400/6, 400/6, 400/6, 400/6, 400/6]) # load force per axle [N] for load case 1
+p_train_2 = np.array([67.5, 67.5, 67.5, 67.5, 91, 91])
 if load_case == "1":
   draw_envelope(x_train, p_train_1)
+elif load_case == "2":
+  draw_envelope(x_train, p_train_2)
 else:
   f = float(input("Input weight of lightest freight car divided by 2: ")) # Weight in each light freight car wheel
-  p_train_2 = np.array([1.1 * f, 1.1 * f, f, f, 1.35 * f, 1.35 * f])
-  draw_envelope(x_train, p_train_2)
+  p_train_3 = np.array([1.1 * f, 1.1 * f, f, f, 1.35 * f, 1.35 * f])
+  draw_envelope(x_train, p_train_3)
