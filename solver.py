@@ -121,8 +121,8 @@ if __name__ == "__main__":
     max_tensile = M*(section_centroid)/section_I
     max_tau = get_tau(section, section_centroid, section_I, V, section_centroid)
 
-    print(f"Section centroid: {round(section_centroid, 2)} mm from bottom")
-    print(f"Section I: {round(section_I/1E6, 2)}x10^6 mm^4")
+    print(f"Section centroid: {section_centroid} mm from bottom")
+    print(f"Section I: {section_I/1E6}x10^6 mm^4")
     print(f"FOS against tensile yield: {SIGMA_TENS/max_tensile}")
     print(f"FOS against compressive yield: {SIGMA_COMP/max_compressive}")
     print(f"FOS against matboard shear: {TAU_MAT/max_tau}")
