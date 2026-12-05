@@ -120,7 +120,6 @@ if __name__ == "__main__":
     max_compressive = M*(section_top - section_centroid)/section_I
     max_tensile = M*(section_centroid)/section_I
     max_tau = get_tau(section, section_centroid, section_I, V, section_centroid)
-    print(max_tau)
 
     print(f"Section centroid: {round(section_centroid, 2)} mm from bottom")
     print(f"Section I: {round(section_I/1E6, 2)}x10^6 mm^4")
