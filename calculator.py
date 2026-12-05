@@ -75,12 +75,18 @@ def draw_envelope(x_train, p_train):
   # Plotting SFD
   plt.subplot(2, 1, 1)
   plt.plot(x, sfd)
+  i = np.argmax(sfd)
+  plt.plot(x[i], sfd[i], "ro")
+  plt.text(x[i], sfd[i], f"({x[i]:.0f}, {sfd[i]:.0f})", color = 'r')
   plt.ylabel("Shear force [N]")
   plt.title("Shear Force Diagram")
 
   # Plotting BMD
   plt.subplot(2, 1, 2)
   plt.plot(x, bmd)
+  i = np.argmax(bmd)
+  plt.plot(x[i], bmd[i], "ro")
+  plt.text(x[i], bmd[i], f"({x[i]:.0f}, {bmd[i]:.0f})", color = 'r')
   plt.ylabel("Bending moment [Nmm]")
   plt.xlabel("location x [mm]")
   plt.title("Bending Moment Diagram")
@@ -95,5 +101,5 @@ if load_case == "1":
   draw_envelope(x_train, p_train_1)
 else:
   f = float(input("Input weight of lightest freight car divided by 2: ")) # Weight in each light freight car wheel
-  p_train_2 = np.array([1.1 * f, f, f, f, 1.35 * f, 1.35 * f])
+  p_train_2 = np.array([1.1 * f, 1.1 * f, f, f, 1.35 * f, 1.35 * f])
   draw_envelope(x_train, p_train_2)
